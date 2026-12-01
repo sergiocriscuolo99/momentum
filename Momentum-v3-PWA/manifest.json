@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Momentum — Command Center",
+  "short_name": "Momentum",
+  "lang": "it",
+  "description": "Allenamento, abitudini e pianificazione personale",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060b14",
+  "theme_color": "#07111e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
