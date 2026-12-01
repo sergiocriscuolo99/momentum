@@ -1,14 +1,13 @@
-# JARVIS AI Live — attivazione personale
+# JARVIS AI Live — Gemini, senza OpenAI
 
-Frontend: GitHub Pages già aggiornato. Backend: Cloudflare Worker da creare manualmente. Il codice non contiene chiavi. Il modello scelto è gpt-realtime-2.1-mini, voce cedar. Il codice personale non è la chiave OpenAI.
+Frontend già configurato per Gemini 3.8 Live, voce Charon. La disponibilità gratuita e le quote dipendono dal progetto Google: mantieni la fatturazione disattivata se non vuoi spendere. Nessuna chiave nel repository.
 
-1. Accedi a https://platform.openai.com/ e attiva la fatturazione API separata da ChatGPT Plus. Crea una chiave per un progetto dedicato. Configura budget/avvisi e limiti di utilizzo ove disponibili (gli avvisi di budget non sono un blocco garantito).
-2. Vai su https://dash.cloudflare.com/ → Workers & Pages → Create → Worker. Apri l'editor, sostituisci tutto con il contenuto di backend/worker.js e pubblica.
-3. Nelle impostazioni del Worker, Variables and Secrets, aggiungi come Secret OPENAI_API_KEY (la chiave API) e JARVIS_ACCESS_CODE (un codice casuale lungo almeno 16 caratteri, meglio 32 o più, generato con un password manager). Non pubblicarli su GitHub e non inviarli in chat. Ridistribuisci il Worker se necessario. Proteggi ulteriormente il servizio con rate limiting se disponibile.
-4. Copia l'URL HTTPS del Worker, senza /session. Apri https://sergiocriscuolo99.github.io/momentum/, JARVIS → AI Live → Configura collegamento sicuro. Inserisci URL e codice personale, non la chiave API.
-5. Premi Avvia conversazione e consenti il microfono. Se il telefono blocca l'audio, premi Attiva audio o Play. Termina quando hai finito; la sessione si chiude anche dopo 10 minuti lato app o quando l'app passa in background.
-6. Facoltativamente spunta la condivisione del piano di oggi e conteggio progressi prima di avviare: i dati vengono inviati a OpenAI. Il modello non modifica la scheda; i comandi locali restano separati.
+1. Accedi a https://dash.cloudflare.com/ → Workers & Pages → Create → Worker. Apri l'editor, sostituisci tutto con backend/worker.js e pubblica.
+2. In Settings → Variables and Secrets aggiungi come Secret GEMINI_API_KEY (la chiave di Google AI Studio) e JARVIS_ACCESS_CODE (un codice casuale distinto di almeno 16 caratteri, meglio 32). Non inserirli nei sorgenti. Se necessario, ridistribuisci il Worker. Facoltativamente GEMINI_MODEL può indicare un modello Live accessibile al progetto; quello predefinito è gemini-3.8-live.
+3. Copia l'URL HTTPS workers.dev del Worker (senza /live). Apri https://sergiocriscuolo99.github.io/momentum/ → JARVIS → AI Live → Configura collegamento sicuro. Inserisci l'URL e il codice personale, NON la chiave Gemini.
+4. Avvia AI Live. Premi Parla, consenti il microfono, poi Fine per terminare il messaggio. Puoi anche scrivere. Se serve premi Attiva audio. La sessione termina dopo 8 minuti o in background.
+5. Condivisione del piano facoltativa; audio e testo della conversazione vengono inviati a Google e possono essere utilizzati per migliorare i prodotti nel piano gratuito.
 
-La chiave è server-side, il codice personale non è salvato dall'app. L'URL è salvato localmente. Il Worker accetta solo l'origine GitHub Pages prevista e il codice personale; il controllo origine non sostituisce l'autenticazione. Non condividere il codice personale. La voce è generata da IA. Il riconoscimento locale del browser resta una modalità separata, non garantita su iPhone. Il deploy Cloudflare e il test su smartphone sono ancora necessari.
+Il Worker verifica origine e codice personale; non condividere il codice. Usa rate limiting aggiuntivo se disponibile. La modalità locale è indipendente. Il deployment del Worker e il test reale su telefono non sono ancora eseguiti. Se Gemini rifiuta il livello gratuito, non attivare fatturazione se non vuoi costi.
 
-Documentazione: https://developers.openai.com/api/docs/guides/voice-webrtc e https://developers.openai.com/api/docs/pricing .
+Documentazione: https://ai.google.dev/gemini-api/docs/live-api e https://ai.google.dev/gemini-api/docs/pricing .
