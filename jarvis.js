@@ -24,7 +24,7 @@ else if(/uscita tranquilla/.test(t)){patch={mode:'quiet'};desc='Uscita tranquill
 else if(/domenica ponte/.test(t)){patch={mode:'bridge'};desc='Domenica ponte.'}
 else if(/recupero/.test(t)&&!/secondi|minuti/.test(t)){patch={mode:'recovery'};desc='Recupero: riposo, idratazione e sonno.'}
 else if(/\briposo\b/.test(t)){patch={gym:'rest'};desc='Riposo.'}
-else if(/palestra|allenamento/.test(t)){if(/mattin|06[:.]40|6[:.]40/.test(t)){patch={gym:'am'};desc='Palestra alle 06:40, sveglia alle 06:15.'}else if(/sera|19[:.]00|\b19\b/.test(t)){patch={gym:'pm'};desc='Palestra alle 19:00, spuntino alle 17:15.'}}
+else if(/palestra|allenamento/.test(t)){if(/mattin|06[:.]40|6[:.]40/.test(t)){patch={gym:'am'};desc='Palestra alle 06:40, sveglia alle 06:00, colazione a casa, shaker dopo il workout e arrivo al lavoro alle 08:15.'}else if(/sera|19[:.]00|\b19\b/.test(t)){patch={gym:'pm'};desc='Palestra alle 19:00, spuntino alle 17:15.'}}
 if(patch){if(p.mode==='recovery'&&patch.gym&&patch.gym!=='rest')return 'La modalità recupero è attiva. Cambiala nel planner prima di programmare la palestra.';if(!confirm('Applicare a '+label+'? '+desc))return 'Modifica annullata.';setDay(d,patch);return label+': '+desc+' Planner aggiornato.'}
 }
 if(/focus|concentrazione/.test(t)&&/avvia|inizia|start/.test(t)){if(currentFocus())return 'Hai già una sessione focus attiva.';let min=Number((t.match(/\b(15|25|50)\b/)||[])[1]||25);state.focus={label:'Focus JARVIS',minutes:min,date:today(),end:Date.now()+min*60000,paused:null};save();render();return 'Sessione focus da '+min+' minuti avviata. Una sola attività, telefono lontano.'}
