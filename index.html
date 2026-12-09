@@ -23,7 +23,7 @@ function buildSchedule(day,config){
  add("07:40","Shaker proteico","Poi doccia e preparazione fino alle 08:10.","Mattina");
  if(shift!=="off")add("08:15","Arrivo al lavoro","5 minuti dalla palestra.","Mattina");
  }else{
- const wake=work?"07:00":saturday&&shift==="09:00"?"07:30":saturday&&shift!=="off"?"09:30":"09:00";
+ const wake=work?"07:00":saturday&&shift!=="off"?String(Math.floor((Number(shift.slice(0,2))*60+Number(shift.slice(3))-90)/60)).padStart(2,"0")+":"+String((Number(shift.slice(0,2))*60+Number(shift.slice(3))-90)%60).padStart(2,"0"):config.recovery?"11:30":"09:00";
  add(wake,"Sveglia e doccia","Colazione a casa con calma. Se hai fatto serata, dai priorità al sonno.","Mattina");
  }
  if(shift!=="off")add(shift,"Inizio lavoro",work?"Scuola e DAD.":"Turno del sabato.","Lavoro");
@@ -47,11 +47,11 @@ let selected=today();
 function element(tag,text,className){const el=document.createElement(tag);if(text!=null)el.textContent=text;if(className)el.className=className;return el}
 function timeNow(){return new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}
 function eventKey(e){return e.time+" "+e.title}
-function schedule(){const c=config(selected), list=buildSchedule(selected,c);if(c.shift==="off"&&dow(selected)<5)return list.filter(e=>e.group!=="Lavoro");return list}
+function schedule(){const c=config(selected), list=buildSchedule(selected,{...c,recovery:config(offset(selected,-1)).night===true});if(c.mission)for(const e of list)if(e.time==="19:50")e.detail=c.mission;return c.shift==="off"&&dow(selected)<5?list.filter(e=>e.group!=="Lavoro"):list}
 function renderAgenda(){const c=config(selected),events=schedule(),checked=c.checked||{},done=events.filter(e=>checked[eventKey(e)]).length;
  $("progress").textContent=done+" / "+events.length+" attività completate";$("bar").style.width=(events.length?100*done/events.length:0)+"%";$("agendaCount").textContent=events.length+" attività";
- const next=events.find(e=>!checked[eventKey(e)]&&(selected!==today()||e.time>=timeNow()))||events.find(e=>!checked[eventKey(e)]);
- $("nextTitle").textContent=next?next.time+" · "+next.title:"Giornata completata";$("nextDetail").textContent=next?next.detail:"Hai concluso le attività del giorno.";
+ const next=events.find(e=>!checked[eventKey(e)]&&(selected!==today()||e.time>=timeNow()));
+ $("nextTitle").textContent=next?next.time+" · "+next.title:done===events.length?"Giornata completata":"Nessun altro impegno in programma";$("nextDetail").textContent=next?next.detail:done===events.length?"Hai concluso le attività del giorno.":"Puoi aggiornare le attività già trascorse nell’agenda.";
  const agenda=$("agenda");agenda.replaceChildren();let group="";
  for(const e of events){if(e.group!==group){group=e.group;agenda.append(element("div",group,"group"))}const label=element("label",null,"task"+(checked[eventKey(e)]?" done":"")), box=element("input"),tm=element("time",e.time),body=element("div");box.type="checkbox";box.checked=!!checked[eventKey(e)];box.onchange=()=>{const marks=Object.assign({},config(selected).checked);marks[eventKey(e)]=box.checked;patch(selected,{checked:marks});renderAgenda()};body.append(element("strong",e.title),element("small",e.detail));label.append(box,tm,body);agenda.append(label)}
 }
@@ -60,7 +60,7 @@ function render(){const c=config(selected),i=dow(selected);$("date").value=selec
 $("prev").onclick=()=>{selected=offset(selected,-1);render()};$("next").onclick=()=>{selected=offset(selected,1);render()};$("today").onclick=()=>{selected=today();render()};$("date").onchange=()=>{if($("date").value){selected=$("date").value;render()}};
 for(const [id,prop] of [["gym","gym"],["short","short"],["night","night"],["missionDone","missionDone"]])$(id).onchange=()=>{patch(selected,{[prop]:$(id).checked});render()};
 for(const id of ["shift","end"])$(id).onchange=()=>{patch(selected,{[id]:$(id).value});render()};
-$("mission").oninput=()=>patch(selected,{mission:$("mission").value});
+$("mission").oninput=()=>{patch(selected,{mission:$("mission").value});renderAgenda()};
 $("voice").onclick=()=>{if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){$("status").textContent="Voce non disponibile su questo browser.";return}try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("Buongiorno. "+$("nextTitle").textContent+". "+$("nextDetail").textContent+". "+$("progress").textContent);u.lang="it-IT";u.rate=.95;u.onerror=()=>{$("status").textContent="Riproduzione vocale non disponibile."};window.speechSynthesis.speak(u)}catch(e){$("status").textContent="Riproduzione vocale non disponibile."}};
 const duration=45*60*1000;
 function remaining(){const t=data.timer;if(!t)return duration;return Math.max(0,t.end?t.end-Date.now():t.left)}
